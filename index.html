@@ -21,8 +21,8 @@
             margin: 0;
         }
         </style>
-        <!-- version 2026-10-07a : bandeau Conservatoire, sans suivi GPS : alerte securite, date, signalement, questions proposition, recherche -->
-<title>Sentiers de Mayotte | Conservatoire du littoral</title>
+        <!-- version 2026-12-07 : bandeau sans mention institutionnelle, sans suivi GPS : alerte securite, date, signalement, questions proposition, recherche -->
+<title>Sentiers de Mayotte – Carte participative</title>
             <meta name="theme-color" content="#0068b0">
             <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
             <link rel="icon" type="image/png" href="img/favicon.png">
@@ -45,17 +45,12 @@
         <header id="cdl-header">
             <div class="cdl-titres">
                 <h1>Sentiers de Mayotte – Carte participative</h1>
-                <p>Conservatoire du littoral - Antenne de Mayotte</p>
-            </div>
-            <div class="cdl-gt" title="Groupe de travail des sentiers de Mayotte">
-                <img class="cdl-gt-full" src="img/logo_gt_sentiers.svg" alt="Groupe de travail Sentiers de Mayotte">
-                <img class="cdl-gt-mini" src="img/logo_gt_emblem.svg" alt="Groupe de travail Sentiers de Mayotte">
             </div>
         </header>
         <div id="map">
         </div>
         <div class="pi-alert" id="pi-alert" role="note" style="display:none">
-            <span><b>Traces non vérifiées.</b> Pour fiabiliser ces itinéraires, merci de signaler toute erreur ou tronçon non praticable à <a href="mailto:m.videau@conservatoire-du-littoral.fr?subject=Carte%20des%20sentiers%20de%20Mayotte%20-%20signalement">m.videau@conservatoire-du-littoral.fr</a>.</span>
+            <span><b>Traces non vérifiées.</b> Pour fiabiliser ces itinéraires, merci de signaler toute erreur ou tronçon non praticable à <a href="mailto:manolo.videau@yahoo.com?subject=Carte%20des%20sentiers%20de%20Mayotte%20-%20signalement">manolo.videau@yahoo.com</a>.</span>
             <span class="pi-alert-sub">Itinéraires donnés à titre indicatif : chacun reste responsable de sa sortie (météo, marée, état du sentier, propriétés privées).</span>
             <button type="button" id="pi-alert-close" aria-label="Fermer ce message" title="Fermer">&times;</button>
         </div>
@@ -1329,7 +1324,7 @@
         map.on("zoomend", piResetLabelsSoon);
         map.on("layeradd layerremove", function (e) { if (e.layer === layer_Sentiersnomms_3) { piResetLabelsSoon(); } });
         </script>        
-            <script>window.PI_CONFIG = {contactEmail: "m.videau@conservatoire-du-littoral.fr"};</script>
+            <script>window.PI_CONFIG = {contactEmail: "manolo.videau@yahoo.com"};</script>
         <script>
         var piSel = null;
         function piUnselect() {
@@ -1351,6 +1346,7 @@
 <script>
         /* --- date de mise à jour (dans les crédits, en bas à droite) --- */
         map.attributionControl.addAttribution('Carte mise à jour le 5 octobre 2026');
+        map.attributionControl.addAttribution('Réalisation : Manolo Videau');
         /* --- message d'alerte fermable --- */
         (function () {
             var box = document.getElementById('pi-alert'), closed = false;
