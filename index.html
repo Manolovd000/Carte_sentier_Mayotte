@@ -72,6 +72,7 @@
         <script src="data/Sentiersnomms_3.js?v=20261007a"></script>
         <script src="data/ONFForetsPubliques_4.js"></script>
         <script src="data/RNNReservesNaturelles_5.js"></script>
+        <script src="data/Trails_7.js?v=20261207a"></script>
         <script>
         var highlightLayer;
         function highlightFeature(e) {
@@ -331,7 +332,7 @@
                 + '</svg>';
             return '<b>Altitude :</b> ' + Math.max(0, p.alt_min) + ' à ' + p.alt_max + ' m<br>'
                 + '<b>Dénivelé :</b> +' + p.dplus + ' m / −' + p.dmoins + ' m' + svg
-                + '<span style="color:#888;font-size:11px">Profil le long de la trace enregistrée · altitudes GPS à ± 10 m près</span>';
+                + '<span style="color:#888;font-size:11px">Profil le long de la trace enregistrée · ' + (p.altitude_source === 'IGN BD ALTI 25 m' ? 'altitudes IGN BD ALTI 25 m' : 'altitudes GPS à ± 10 m près') + '</span>';
         }
         var piProfMarker = null;
         function piProfBind(layer, popup) {
@@ -1233,7 +1234,33 @@
             pane: 'pane_RNNReservesNaturelles_5', onEachFeature: pop_RNNReservesNaturelles_5, style: style_RNNReservesNaturelles_5_0,
         });
         map.addLayer(layer_RNNReservesNaturelles_5);
+        /* === Trails (source : carte participative des sentiers) === */
+        function pop_Trails_7(feature, layer) {
+            var popupContent = '<table>\
+                    <tr><td colspan="2"><b>' + String(feature.properties['nom']) + '</b> <span style="color:#777">(trail)</span></td></tr>\
+                    <tr><td colspan="2">' + String(feature.properties['sources']) + '</td></tr>\
+                    <tr><td colspan="2"><b>Longueur :</b> ' + piLongueur(layer, feature) + '</td></tr>\
+                    <tr><td colspan="2">' + piAltitude(feature) + '</td></tr>\
+                </table>';
+            layer.on('popupopen', function (e) { piProfBind(layer, e.popup); });
+            layer.on('popupclose', piProfClear);
+            layer.bindPopup(popupContent, { maxHeight: 400, minWidth: 270 });
+        }
+        function style_Trails_7_0(feature) {
+            return { pane: 'pane_Trails_7', opacity: 1, color: feature.properties.couleur, dashArray: '10 7', lineCap: 'round', lineJoin: 'round', weight: 4.0, fillOpacity: 0, interactive: true };
+        }
+        map.createPane('pane_Trails_7');
+        map.getPane('pane_Trails_7').style.zIndex = 404;
+        var layer_Trails_7 = new L.geoJson(json_Trails_7, {
+            attribution: '', interactive: true, dataVar: 'json_Trails_7', layerName: 'layer_Trails_7',
+            pane: 'pane_Trails_7', onEachFeature: pop_Trails_7, style: style_Trails_7_0,
+        });
+        map.addLayer(layer_Trails_7);
+        var legend_Trails_7 = 'Trails<br /><table>' + json_Trails_7.features.map(function (f) {
+            return '<tr><td style="text-align: center;"><svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="' + f.properties.couleur + '" stroke-width="3" stroke-dasharray="6 3" stroke-linecap="round"/></svg></td><td>' + f.properties.nom + '</td></tr>';
+        }).join('') + '</table>';
         var overlaysTree = [
+            {label: legend_Trails_7, layer: layer_Trails_7},
             {label: 'Sentiers nommés<br /><table><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_AccèsMontCombani0.png" /></td><td>Accès Mont Combani</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_AscensionduMontChoungui1.png" /></td><td>Ascension du Mont Choungui</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_BoucleHalifaBaco2.png" /></td><td>Boucle Halifa Baco</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_CascadedHajangoua3.png" /></td><td>Cascade d\'Hajangoua</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_GR1TourdeMayotte4.png" /></td><td>Ancien GR 1 – Tour de Mayotte</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_MarchesdAcoua5.png" /></td><td>Marches d\'Acoua</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_Pistemaisondugouverneur6.png" /></td><td>Piste maison du gouverneur</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_PisteMajimbini7.png" /></td><td>Piste Majimbini</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_Pisteretenuecollinaire8.png" /></td><td>Piste retenue collinaire</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierCratèreDziani9.png" /></td><td>Sentier Cratère Dziani</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierDadiTif10.png" /></td><td>Sentier Dadi Tif</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierdelaCascade11.png" /></td><td>Sentier de la Cascade</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierdelaMairie12.png" /></td><td>Sentier de la Mairie</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierdelaMaisondelaConvalescence13.png" /></td><td>Sentier de la Maison de la Convalescence</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierdelaPlagedeNgouja14.png" /></td><td>Sentier de la Plage de Ngouja</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierdelaPlageduPréfet15.png" /></td><td>Sentier de la Plage du Préfet</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierdelapointedeMahabou47.png" /></td><td>Sentier de la pointe de Mahabou</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierdelaretenuecollinairedeCombani48.png" /></td><td>Sentier de la retenue collinaire de Combani</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierSohoa-Combani50.png" /></td><td>Sentier Sohoa-Combani</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_Sentierdelaretenuecollinaire251.png" /></td><td>Sentier de la retenue collinaire 2</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierdulacdeKarihani252.png" /></td><td>Sentier du lac de Karihani 2</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierdelapetiteBoueni53.png" /></td><td>Sentier de la petite Boueni</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierdespadzasdeCombani54.png" /></td><td>Sentier des padzas de Combani</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_Sentierdudébarcadère55.png" /></td><td>Sentier du débarcadère</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierducollègedeTsingoni49.png" /></td><td>Sentier des 5èmes</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierdesBaobabs16.png" /></td><td>Sentier des Baobabs</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierdesCrêtesdeBandrele17.png" /></td><td>Sentier des Crêtes de Bandrele</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_Sentierdestortues18.png" /></td><td>Sentier des tortues</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierdulacdeKarihani41.png" /></td><td>Sentier du lac de Karihani</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierduMontChounguideChirongui45.png" /></td><td>Sentier du Mont Choungui de Chirongui</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierGrottedeMtsoumbatsou19.png" /></td><td>Sentier Grotte de Mtsoumbatsou</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierKadjifoutchéni20.png" /></td><td>Sentier Kadjifoutchéni</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierLacDziani21.png" /></td><td>Sentier Lac Dziani</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierlongdeOuangani42.png" /></td><td>Sentier long de Ouangani</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierlongdumontBénara46.png" /></td><td>Sentier long du mont Bénara</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierMTsagnougni22.png" /></td><td>Sentier M\'Tsagnougni</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierMangrovedeDapani23.png" /></td><td>Sentier Mangrove de Dapani</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierMoya24.png" /></td><td>Sentier Moya</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierMtsoumbatsou25.png" /></td><td>Sentier Mtsoumbatsou</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierPadzadeBouéni26.png" /></td><td>Sentier Padza de Bouéni</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierplagedeSoulou27.png" /></td><td>Sentier plage de Soulou</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierplageKoloBatsoumou28.png" /></td><td>Sentier plage Kolo Batsoumou</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierpointeBandrélé29.png" /></td><td>Sentier pointe Bandrélé</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierrougedeKahani43.png" /></td><td>Sentier rouge de Kahani</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierSaziley30.png" /></td><td>Sentier Saziley</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentiersousmarindulagonYatru31.png" /></td><td>Sentier sous-marin du lagon (Yatru)</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierTortueBleue32.png" /></td><td>Sentier Tortue Bleue</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierTortueJaune33.png" /></td><td>Sentier Tortue Jaune</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierTortueRouge34.png" /></td><td>Sentier Tortue Rouge</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierTortueVerte35.png" /></td><td>Sentier Tortue Verte</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierVanilledeChiconi36.png" /></td><td>Sentier Vanille de Chiconi</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierversMtsangaFanou37.png" /></td><td>Sentier vers Mtsanga Fanou</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierYlangdeDzoumogné38.png" /></td><td>Sentier Ylang de Dzoumogné</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_SentierYlangYlangdeMtsamboro39.png" /></td><td>Sentier Ylang Ylang de Mtsamboro</td></tr><tr><td style="text-align: center;"><img src="legend/Sentiersnomms_3_TourduDzianiDaha40.png" /></td><td>Tour du Dziani Daha</td></tr></table>', layer: layer_Sentiersnomms_3},
             {label: '<img src="legend/ConservatoiredulittoralParcellesprotgesMayotte_2.png" /> Conservatoire du littoral - Parcelles protégées (Mayotte)', layer: layer_ConservatoiredulittoralParcellesprotgesMayotte_2},
             {label: '<img src="legend/ONFForetsPubliques_4.png" /> ONF - Forêts publiques (domaniales et départementales)', layer: layer_ONFForetsPubliques_4},
@@ -1345,7 +1372,7 @@
 </script>
 <script>
         /* --- date de mise à jour (dans les crédits, en bas à droite) --- */
-        map.attributionControl.addAttribution('Carte mise à jour le 5 octobre 2026');
+        map.attributionControl.addAttribution('Carte mise à jour le 7 décembre 2026');
         map.attributionControl.addAttribution('Réalisation : Manolo Videau');
         /* --- message d'alerte fermable --- */
         (function () {
@@ -1362,8 +1389,10 @@
         (function () {
             function trouver(nom) {
                 var res = null;
-                layer_Sentiersnomms_3.eachLayer(function (l) {
-                    if (!res && l.feature && l.feature.properties.nom === nom) { res = l; }
+                [layer_Sentiersnomms_3, layer_Trails_7].forEach(function (g) {
+                    g.eachLayer(function (l) {
+                        if (!res && l.feature && l.feature.properties.nom === nom) { res = l; res._piGroupe = g; }
+                    });
                 });
                 return res;
             }
@@ -1378,7 +1407,7 @@
                 return best || c;
             }
             document.querySelectorAll('.leaflet-control-layers table tr').forEach(function (tr) {
-                tr.title = 'Cliquer pour zoomer sur ce sentier';
+                tr.title = 'Cliquer pour zoomer sur ce tracé';
             });
             document.addEventListener('click', function (e) {
                 var tr = e.target.closest && e.target.closest('.leaflet-control-layers table tr');
@@ -1387,7 +1416,7 @@
                 var l = cell && trouver(cell.textContent.trim());
                 if (!l) { return; }
                 e.preventDefault(); e.stopPropagation();
-                if (!map.hasLayer(layer_Sentiersnomms_3)) { map.addLayer(layer_Sentiersnomms_3); }
+                if (!map.hasLayer(l._piGroupe)) { map.addLayer(l._piGroupe); }
                 map.closePopup();
                 map.fitBounds(l.getBounds(), { padding: [70, 70], maxZoom: 16, animate: false });
                 l.openPopup(pointProche(l));
@@ -1404,8 +1433,8 @@
             if (!liste) { return; }
             var wrap = document.createElement('div');
             wrap.className = 'pi-search';
-            wrap.innerHTML = '<input type="search" id="pi-q" placeholder="Rechercher un sentier\u2026" aria-label="Rechercher un sentier" autocomplete="off">' +
-                '<div class="pi-search-none" id="pi-q-none" style="display:none">Aucun sentier ne correspond.</div>';
+            wrap.innerHTML = '<input type="search" id="pi-q" placeholder="Rechercher un sentier ou un trail\u2026" aria-label="Rechercher un sentier ou un trail" autocomplete="off">' +
+                '<div class="pi-search-none" id="pi-q-none" style="display:none">Aucun sentier ni trail ne correspond.</div>';
             liste.insertBefore(wrap, liste.firstChild);
             L.DomEvent.disableClickPropagation(wrap);
             var input = wrap.querySelector('input'), none = wrap.querySelector('#pi-q-none');
